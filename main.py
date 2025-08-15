@@ -1,13 +1,20 @@
 from sklearn.preprocessing import LabelEncoder
 from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
 import numpy as np
 import pandas as pd
 from model import LinearRegressionModel
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-df = pd.read_csv('Housing_modified.csv')
+df = pd.read_csv('/Users/neemayrajan/Desktop/Coding club task 1 /Housing_modified.csv')
 
+print(df.shape) # attribute that shows the number of rows and columns
+print(df.columns) # attribute that gives names of columns
+df.info() # method that gives quick summary of data set
+print(df.describe() ) # method that gives statistical summary of data
+
+print(df.isnull().sum())# checks number of missing values and sums them up per column
 
 label_encoders = {}
 for col in df.select_dtypes(include=['object']).columns:
@@ -21,9 +28,12 @@ for col, le in label_encoders.items():
 X = df.drop('price', axis=1).values# converts all the other columns into a numpy array
 y = df['price'].values.reshape(-1, 1)#converts price column into a numpy array
 
-X_std = (X - X.mean(axis = 0)) / X.std(axis = 0)#scaling your features so they are on a similar range
 
-X_train, X_test, y_train, y_test = train_test_split(X_std, y, test_size = 0.1, random_state = 42)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size = 0.1, random_state = 42)
+
+std = StandardScaler() # standardizing the features
+X_train = std.fit_transform(X_train)
+X_test = std.transform(X_test)
 
 
 model = LinearRegressionModel()#making the object
